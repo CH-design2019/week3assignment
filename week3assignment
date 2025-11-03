@@ -1,0 +1,152 @@
+function Button({ variant = 'primary', ...props }) {
+  const baseStyles = 'px-4 py-2 rounded font-semibold transition-all';
+  const variants = {
+    primary: 'bg-blue-500 text-white hover:bg-blue-600',
+    secondary: 'bg-gray-500 text-white hover:bg-gray-600',
+    danger: 'bg-red-500 text-white hover:bg-red-600',
+  };
+  return (
+    <button className={`${baseStyles} ${variants[variant]}`} {...props} />
+  );
+}
+export default Button;
+function Card({ children, className }) {
+  return (
+    <div className={`bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 ${className}`}>
+      {children}
+    </div>
+  );
+}
+export default Card;
+import { Link } from 'react-router-dom';
+function Navbar() {
+  return (
+    <nav className="flex justify-between items-center px-6 py-3 bg-blue-600 text-white">
+      <span className="font-bold">MyApp</span>
+      <div>
+        <Link to="/" className="mx-2">Home</Link>
+        <Link to="/tasks" className="mx-2">Tasks</Link>
+        <Link to="/api" className="mx-2">API Data</Link>
+      </div>
+    </nav>
+  );
+}
+export default Navbar;
+function Footer() {
+  return (
+    <footer className="bg-blue-600 text-white text-center py-3 mt-10">
+      <div>© {new Date().getFullYear()} MyApp. All rights reserved.</div>
+    </footer>
+  );
+}
+export default Footer;
+import Navbar from './Navbar';
+import Footer from './Footer';
+function Layout({ children }) {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+export default Layout;
+import { createContext, useContext, useState } from "react";
+const ThemeContext = createContext();
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      <div className={theme === 'dark' ? 'dark' : ''}>{children}</div>
+    </ThemeContext.Provider>
+  );
+}
+export const useTheme = () => useContext(ThemeContext);
+import { useState, useEffect } from 'react';
+function useLocalStorage(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    const saved = localStorage.getItem(key);
+    return saved !== null ? JSON.parse(saved) : initialValue;
+  });
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue];
+}
+export default useLocalStorage;
+import { Link } from 'react-router-dom';
+function Navbar() {
+  return (
+    <nav className="flex justify-between items-center px-6 py-3 bg-blue-600 text-white">
+      <span className="font-bold">MyApp</span>
+      <div>
+        <Link to="/" className="mx-2">Home</Link>
+        <Link to="/tasks" className="mx-2">Tasks</Link>
+        <Link to="/api" className="mx-2">API Data</Link>
+      </div>
+    </nav>
+  );
+}
+export default Navbar;
+import React, { useState, useEffect } from "react";
+import useLocalStorage from "../utils/useLocalStorage";
+import Button from "../components/Button";
+const FILTERS = ['All', 'Active', 'Completed'];
+function Tasks() {
+  const [tasks, setTasks] = useLocalStorage('tasks', []);
+  const [filter, setFilter] = useState('All');
+  const [input, setInput] = useState('');
+  useEffect(() => {}, []); // load tasks if needed
+  // Logic for add, complete, delete, filter
+  const handleAdd = () => {
+    if (input) setTasks([...tasks, { text: input, done: false }]);
+    setInput('');
+  };
+  const filtered = filter === 'All'
+    ? tasks
+    : tasks.filter(t => (filter === 'Active' ? !t.done : t.done));
+
+  return (
+    <div>
+      <input value={input} onChange={e => setInput(e.target.value)} className="border px-2" />
+      <Button onClick={handleAdd}>Add</Button>
+      <div>
+        {FILTERS.map(f => (
+          <Button
+            key={f}
+            variant={filter === f ? 'primary' : 'secondary'}
+            onClick={() => setFilter(f)}
+          >{f}</Button>
+        ))}
+      </div>
+      <ul>
+        {filtered.map((task, i) => (
+          <li key={i} className="flex items-center">
+            <span className={`${task.done ? 'line-through' : ''}`}>{task.text}</span>
+            <Button onClick={() => {
+              setTasks(tasks.map((t, idx) => idx === i ? { ...t, done: !t.done } : t));
+            }}>Complete</Button>
+            <Button variant="danger" onClick={() => {
+              setTasks(tasks.filter((_, idx) => idx !== i));
+            }}>Delete</Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+export default Tasks;
+import { createContext, useContext, useState } from "react";
+const ThemeContext = createContext();
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState('light');
+  const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      <div className={theme === 'dark' ? 'dark' : ''}>{children}</div>
+    </ThemeContext.Provider>
+  );
+}
+export const useTheme = () => useContext(ThemeContext);
